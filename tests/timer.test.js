@@ -42,12 +42,13 @@ test('a full batch stops at each chemical change until confirmed', () => {
   assert.ok(run.done);
 });
 
-test('reminders repeat while waiting, starting 8 s after the end tone', () => {
+test('two reminders follow the end tone, then the change waits quietly', () => {
   const run = newRun();
   run.confirm(0);
   play(run, 0, 210_000);
-  const { heard } = play(run, 210_100, 230_000);
+  const { heard } = play(run, 210_100, 600_000);
   assert.deepEqual(heard, [{ t: 218, type: 'remind' }, { t: 226, type: 'remind' }]);
+  assert.equal(run.step.id, 'to-blix');
 });
 
 test('pausing freezes the step and resuming loses no cues', () => {

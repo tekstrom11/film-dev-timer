@@ -1,6 +1,6 @@
 // Keeps the whole app on the device so it opens with no connection.
 // Change VERSION with every update you publish, or devices will keep the old files.
-const VERSION = '1';
+const VERSION = '2';
 const CACHE = `film-dev-timer-${VERSION}`;
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',

@@ -15,7 +15,7 @@ A step-by-step timer for developing color negative film at home with the CineSti
 | Dark | Low tone as it begins | Leave the tank alone |
 | Amber | Ding | An action is 5 seconds away |
 | Red, blue, teal or gray | Two rising notes | Agitate or invert now |
-| Cream | Three notes, then reminders | The step is over; the app is waiting for you |
+| Cream | Three notes, then two reminders | The step is over; the app is waiting for you |
 
 The low tone only follows continuous agitation. After a set of four inversions you stop when you've done four.
 

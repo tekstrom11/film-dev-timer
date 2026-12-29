@@ -1,6 +1,7 @@
 import { buildCues } from './process.js';
 
 const REMIND_EVERY = 8; // seconds between reminders while a chemical change is waiting
+const REMINDERS = 2; // with the end-of-step tone that makes three signals, then quiet
 
 /**
  * One batch in progress. State is plain JSON holding timestamps rather than a
@@ -41,7 +42,7 @@ export class Run {
     const elapsed = this.elapsed(now);
 
     if (this.step.kind === 'change') {
-      const count = Math.floor(elapsed / REMIND_EVERY);
+      const count = Math.min(REMINDERS, Math.floor(elapsed / REMIND_EVERY));
       if (count > this.state.heard) {
         this.state.heard = count;
         result.cues.push('remind');
