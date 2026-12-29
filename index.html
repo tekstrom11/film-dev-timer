@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Film Dev Timer</title>
+  <meta name="description" content="Step-by-step timer for the CineStill Cs2 two-bath process">
+  <meta name="theme-color" content="#121314">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Dev Timer">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<main id="home" class="home" data-tab="batch" hidden>
+  <header class="home-head">
+    <h1>Film Dev Timer</h1>
+    <p>CineStill Cs2 two-bath process</p>
+    <button id="update" class="btn small" hidden>Update ready. Reload</button>
+  </header>
+
+  <div class="tabs" role="group" aria-label="Section">
+    <button data-tab-button="batch">This batch</button>
+    <button data-tab-button="chem">Chemistry</button>
+  </div>
+
+  <section class="panel batch-panel" aria-label="This batch">
+    <div class="hero">
+      <span class="label">Developer time at 106ºF</span>
+      <output id="dev-time" class="hero-time"></output>
+      <span id="dev-why" class="muted"></span>
+    </div>
+    <ul id="warnings" class="warnings"></ul>
+
+    <div class="field">
+      <label for="rolls">Rolls in this batch</label>
+      <div class="stepper"><button data-step="rolls:-1" aria-label="Fewer rolls">−</button><input id="rolls" type="text" inputmode="numeric"><button data-step="rolls:1" aria-label="More rolls">+</button></div>
+    </div>
+    <div class="field">
+      <label for="exposures">Exposures per roll</label>
+      <div class="stepper"><button data-step="exposures:-12" aria-label="12 fewer exposures">−</button><input id="exposures" type="text" inputmode="numeric"><button data-step="exposures:12" aria-label="12 more exposures">+</button></div>
+      <p class="hint">Use the length of the film as sold. Leave at 36 for a roll of 120.</p>
+    </div>
+    <div class="field stack">
+      <span class="field-name">Push, in stops</span>
+      <div id="push" class="segmented" role="group" aria-label="Push, in stops"></div>
+    </div>
+
+    <details>
+      <summary>More settings</summary>
+      <div class="field">
+        <label for="finalRinse">Final rinse after the wash</label>
+        <input id="finalRinse" type="checkbox" class="switch" role="switch">
+      </div>
+      <div class="field" id="rinse-field">
+        <label for="rinseSeconds">Rinse length, seconds</label>
+        <div class="stepper"><button data-step="rinseSeconds:-5" aria-label="Shorter rinse">−</button><input id="rinseSeconds" type="text" inputmode="numeric"><button data-step="rinseSeconds:5" aria-label="Longer rinse">+</button></div>
+      </div>
+      <div class="field">
+        <label for="pourLead">Pour out early by, seconds</label>
+        <div class="stepper"><button data-step="pourLead:-5" aria-label="Less pour-out lead">−</button><input id="pourLead" type="text" inputmode="numeric"><button data-step="pourLead:5" aria-label="More pour-out lead">+</button></div>
+        <p class="hint">Ends developer and blix this much sooner, so the tank is empty when the full time is up.</p>
+      </div>
+    </details>
+
+    <div class="sound-check">
+      <button id="test-sound" class="btn">Test sound</button>
+      <p id="sound-note" class="hint">You should hear a ding, then the two-note invert sound. If not, turn silent mode off and the volume up.</p>
+    </div>
+    <div class="start-bar"><button id="start" class="btn primary">Start pre-bath</button></div>
+  </section>
+
+  <section class="panel chem-panel" aria-label="Chemistry">
+    <div class="meter-block">
+      <span class="label">Chemistry used</span>
+      <p class="meter-number"><b data-meter="used"></b> <span data-meter="capacity"></span></p>
+      <div class="meter"><i class="used"></i><i class="next"></i><i class="limit"></i></div>
+      <p class="muted" data-meter="left"></p>
+    </div>
+    <div class="field stack">
+      <span class="field-name">Developer volume</span>
+      <div id="volume" class="segmented" role="group" aria-label="Developer volume"></div>
+    </div>
+    <div class="field">
+      <label for="mixedOn">Mixed on</label>
+      <input id="mixedOn" type="date">
+    </div>
+    <div class="field">
+      <label for="used">Rolls processed so far</label>
+      <div class="stepper"><button data-step="used:-1" aria-label="One fewer roll processed">−</button><input id="used" type="text" inputmode="decimal"><button data-step="used:1" aria-label="One more roll processed">+</button></div>
+      <p class="hint">Counted in 36-exposure rolls. It updates itself after each batch, so change it only to correct a mistake.</p>
+    </div>
+    <div class="file-buttons">
+      <button id="save-file" class="btn">Save chemistry file</button>
+      <button id="load-file" class="btn">Load chemistry file</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+      <button id="new-chem" class="btn quiet">Start fresh chemistry</button>
+    </div>
+    <p class="hint">Each device keeps its own record. To move to another device, save the file here and load it there. Safari can clear stored data if the app isn't used for a while, so keep a saved file.</p>
+    <h2>Batches</h2>
+    <ol id="history" class="history"></ol>
+  </section>
+</main>
+
+<main id="run" class="run" hidden>
+  <header class="run-head">
+    <span id="step-name" class="step-name"></span>
+    <span id="step-temp" class="step-temp"></span>
+  </header>
+  <button id="notice" class="notice" hidden></button>
+
+  <section id="stage" class="stage">
+    <div class="stage-inner">
+      <p id="title" class="title"></p>
+      <p id="detail" class="detail"></p>
+      <ol id="lines" class="lines"></ol>
+      <p id="clock" class="clock" role="timer"></p>
+      <p id="next" class="next"></p>
+      <button id="confirm" class="btn primary confirm"></button>
+      <button id="done-save" class="btn">Save chemistry file</button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div id="timeline" class="timeline" role="img" aria-label="Batch progress"></div>
+    <ol id="step-list" class="step-list"></ol>
+    <div class="meter-block run-meter">
+      <span class="label">Chemistry used</span>
+      <p class="meter-number"><b data-meter="used"></b> <span data-meter="capacity"></span></p>
+      <div class="meter"><i class="used"></i><i class="next"></i><i class="limit"></i></div>
+    </div>
+    <div id="controls" class="controls">
+      <button id="pause" class="btn">Pause</button>
+      <button id="skip" class="btn">Skip step</button>
+      <button id="end" class="btn">End batch</button>
+    </div>
+  </aside>
+  <div id="flash" class="flash" aria-hidden="true"></div>
+</main>
+
+<p id="live" class="sr-only" aria-live="assertive"></p>
+
+<dialog id="dialog">
+  <h2 id="dialog-title"></h2>
+  <p id="dialog-body"></p>
+  <div id="dialog-buttons" class="dialog-buttons"></div>
+</dialog>
+
+<noscript>This timer needs JavaScript.</noscript>
+</body>
+</html>
